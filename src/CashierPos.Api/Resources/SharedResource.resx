@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Error.NotFound" xml:space="preserve"><value>The requested item was not found.</value></data>
+  <data name="Error.ShiftNotOpen" xml:space="preserve"><value>Open a shift on this terminal before selling.</value></data>
+  <data name="Error.ShiftAlreadyOpen" xml:space="preserve"><value>A shift is already open on this terminal.</value></data>
+  <data name="Error.EmptyCart" xml:space="preserve"><value>Add at least one item.</value></data>
+  <data name="Error.InvalidQuantity" xml:space="preserve"><value>The quantity must be greater than zero.</value></data>
+  <data name="Error.InvalidAmount" xml:space="preserve"><value>The amount is not valid.</value></data>
+  <data name="Error.InvalidDiscount" xml:space="preserve"><value>The discount must be between 0 and 100%.</value></data>
+  <data name="Error.ProductNotFound" xml:space="preserve"><value>No product found for "{0}".</value></data>
+  <data name="Error.ProductInactive" xml:space="preserve"><value>"{0}" is not available for sale.</value></data>
+  <data name="Error.InsufficientStock" xml:space="preserve"><value>Not enough stock for "{0}".</value></data>
+  <data name="Error.PaymentInsufficient" xml:space="preserve"><value>The total is {0:N2} but only {1:N2} was paid.</value></data>
+  <data name="Error.NonCashOverpayment" xml:space="preserve"><value>Card and wallet payments cannot exceed the total. Only cash can give change.</value></data>
+  <data name="Error.ManagerApprovalRequired" xml:space="preserve"><value>This discount needs a manager PIN.</value></data>
+  <data name="Error.InvalidCredentials" xml:space="preserve"><value>Wrong user name or password.</value></data>
+  <data name="Error.ReturnQuantityExceeded" xml:space="preserve"><value>The return quantity for "{0}" is more than was sold.</value></data>
+  <data name="Error.TableRequired" xml:space="preserve"><value>Choose a table for a dine-in order.</value></data>
+  <data name="Error.TableNotAvailable" xml:space="preserve"><value>Table {0} is not free.</value></data>
+  <data name="Error.TakeawayMustBePaidFirst" xml:space="preserve"><value>Takeaway orders are paid before they go to the kitchen.</value></data>
+  <data name="Error.UnsentItems" xml:space="preserve"><value>Send all items to the kitchen before closing the bill.</value></data>
+  <data name="Error.OrderAlreadyPaid" xml:space="preserve"><value>This order is already paid.</value></data>
+  <data name="Error.OrderClosed" xml:space="preserve"><value>This order is closed.</value></data>
+  <data name="Error.NothingToSend" xml:space="preserve"><value>There are no new items to send to the kitchen.</value></data>
+  <data name="Error.InvalidOrderState" xml:space="preserve"><value>This action is not allowed at the order's current stage.</value></data>
+  <data name="Error.DuplicateBarcode" xml:space="preserve"><value>The barcode "{0}" is already used by another product.</value></data>
+  <data name="Error.DuplicateSku" xml:space="preserve"><value>The SKU "{0}" is already used by another product.</value></data>
+  <data name="Error.DuplicateName" xml:space="preserve"><value>"{0}" already exists.</value></data>
+  <data name="Error.Concurrency" xml:space="preserve"><value>Someone else changed this data at the same time. Please try again.</value></data>
+  <data name="Receipt.Invoice" xml:space="preserve"><value>Invoice</value></data>
+  <data name="Receipt.Return" xml:space="preserve"><value>Return</value></data>
+  <data name="Receipt.Original" xml:space="preserve"><value>Original invoice</value></data>
+  <data name="Receipt.Date" xml:space="preserve"><value>Date</value></data>
+  <data name="Receipt.Cashier" xml:space="preserve"><value>Cashier</value></data>
+  <data name="Receipt.Table" xml:space="preserve"><value>Table</value></data>
+  <data name="Receipt.Order" xml:space="preserve"><value>Order</value></data>
+  <data name="Receipt.Customer" xml:space="preserve"><value>Customer</value></data>
+  <data name="Receipt.Subtotal" xml:space="preserve"><value>Subtotal</value></data>
+  <data name="Receipt.Discount" xml:space="preserve"><value>Discount</value></data>
+  <data name="Receipt.Tax" xml:space="preserve"><value>Tax</value></data>
+  <data name="Receipt.Total" xml:space="preserve"><value>Total</value></data>
+  <data name="Receipt.Paid" xml:space="preserve"><value>Paid</value></data>
+  <data name="Receipt.Change" xml:space="preserve"><value>Change</value></data>
+  <data name="Receipt.ThankYou" xml:space="preserve"><value>Thank you for your visit!</value></data>
+  <data name="OrderType.Retail" xml:space="preserve"><value>Sale</value></data>
+  <data name="OrderType.DineIn" xml:space="preserve"><value>Dine-in</value></data>
+  <data name="OrderType.Takeaway" xml:space="preserve"><value>Takeaway</value></data>
+  <data name="PaymentMethod.Cash" xml:space="preserve"><value>Cash</value></data>
+  <data name="PaymentMethod.Card" xml:space="preserve"><value>Card</value></data>
+  <data name="PaymentMethod.Wallet" xml:space="preserve"><value>Wallet</value></data>
+  <data name="PaymentMethod.StoreCredit" xml:space="preserve"><value>Store credit</value></data>
+</root>

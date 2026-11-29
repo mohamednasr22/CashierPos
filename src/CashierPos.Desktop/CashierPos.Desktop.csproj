@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>CashierPos.Desktop</RootNamespace>
+    <AssemblyName>CashierPos.Desktop</AssemblyName>
+    <AssemblyTitle>CashierPos Terminal</AssemblyTitle>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CashierPos.Application\CashierPos.Application.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Local offline database -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+    <!-- Same PBKDF2 hashing as the server, for offline login and manager PINs -->
+    <PackageReference Include="Microsoft.Extensions.Identity.Core" />
+  </ItemGroup>
+
+</Project>

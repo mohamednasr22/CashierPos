@@ -1,0 +1,140 @@
+### CashierPos API — try it from Visual Studio / VS Code (REST Client).
+### Sample data (Development): Water barcode 6221000000010, Juice 6221000000027, Milk 6221000000034,
+### Tomatoes scale code 00001 (scale label 2100001012502 = 1.250 kg), Espresso / Latte, tables 1–8.
+### Fill the ids below from the responses of GET /api/products, GET /api/restaurant/tables and the checkout call.
+@host = https://localhost:7150
+@lang = ar
+@invoiceId = 00000000-0000-0000-0000-000000000000
+@tableId = 00000000-0000-0000-0000-000000000000
+@latteId = 00000000-0000-0000-0000-000000000000
+@espressoId = 00000000-0000-0000-0000-000000000000
+
+### 1. Log in (default owner: admin / Admin@123, manager PIN 1234 — change them)
+# @name login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "userName": "admin", "password": "Admin@123" }
+
+###
+@token = {{login.response.body.token}}
+
+### 2. Open a shift on terminal T01
+POST {{host}}/api/shifts/open
+Authorization: Bearer {{token}}
+X-Terminal: T01
+Content-Type: application/json
+
+{ "openingCash": 500 }
+
+### 3. Retail checkout: scan a barcode + a weighed item, split cash/card
+POST {{host}}/api/sales/checkout
+Authorization: Bearer {{token}}
+X-Terminal: T01
+Accept-Language: {{lang}}
+Content-Type: application/json
+
+{
+  "lines": [
+    { "barcode": "6221000000010", "quantity": 2 },
+    { "barcode": "2100001012502" }
+  ],
+  "payments": [
+    { "method": "Card", "amount": 20 },
+    { "method": "Cash", "amount": 100 }
+  ]
+}
+
+### 4. Receipt text (Arabic)
+GET {{host}}/api/invoices/{{invoiceId}}/receipt?culture=ar
+Authorization: Bearer {{token}}
+
+### 5. Restaurant — get tables, then a DINE-IN order on a table
+GET {{host}}/api/restaurant/tables
+Authorization: Bearer {{token}}
+
+###
+# @name dinein
+POST {{host}}/api/restaurant/orders
+Authorization: Bearer {{token}}
+X-Terminal: T01
+Content-Type: application/json
+
+{
+  "type": "DineIn",
+  "tableId": "{{tableId}}",
+  "lines": [
+    { "productId": "{{latteId}}", "quantity": 2, "modifiers": "no sugar" },
+    { "productId": "{{espressoId}}", "quantity": 1, "modifiers": "extra shot", "modifiersPrice": 10 }
+  ]
+}
+
+### Send to kitchen → ready → served → pay at the end (split the bill)
+POST {{host}}/api/restaurant/orders/{{dinein.response.body.id}}/send-to-kitchen
+Authorization: Bearer {{token}}
+
+###
+POST {{host}}/api/restaurant/kitchen/{{dinein.response.body.id}}/ready
+Authorization: Bearer {{token}}
+
+###
+POST {{host}}/api/restaurant/orders/{{dinein.response.body.id}}/served
+Authorization: Bearer {{token}}
+
+###
+POST {{host}}/api/restaurant/orders/{{dinein.response.body.id}}/pay
+Authorization: Bearer {{token}}
+X-Terminal: T01
+Content-Type: application/json
+
+{ "payments": [ { "method": "Cash", "amount": 100 }, { "method": "Card", "amount": 65 } ] }
+
+### 6. TAKEAWAY order: pay first, then kitchen, then call the number
+# @name takeaway
+POST {{host}}/api/restaurant/orders
+Authorization: Bearer {{token}}
+X-Terminal: T01
+Content-Type: application/json
+
+{
+  "type": "Takeaway",
+  "customerName": "Ahmed",
+  "customerPhone": "01000000000",
+  "lines": [ { "productId": "{{latteId}}", "quantity": 1 } ]
+}
+
+###
+POST {{host}}/api/restaurant/orders/{{takeaway.response.body.id}}/pay
+Authorization: Bearer {{token}}
+X-Terminal: T01
+Content-Type: application/json
+
+{ "payments": [ { "method": "Cash", "amount": 100 } ] }
+
+###
+POST {{host}}/api/restaurant/orders/{{takeaway.response.body.id}}/send-to-kitchen
+Authorization: Bearer {{token}}
+
+### Kitchen screen: one queue for dine-in ("Table 5") and takeaway ("#42")
+GET {{host}}/api/restaurant/kitchen
+Authorization: Bearer {{token}}
+
+### 7. Reports: daily / weekly / monthly
+GET {{host}}/api/reports/sales?groupBy=daily
+Authorization: Bearer {{token}}
+
+###
+GET {{host}}/api/reports/sales?groupBy=monthly
+Authorization: Bearer {{token}}
+
+###
+GET {{host}}/api/reports/top-products?take=10
+Authorization: Bearer {{token}}
+
+### 8. Close the shift (Z-report)
+POST {{host}}/api/shifts/close
+Authorization: Bearer {{token}}
+X-Terminal: T01
+Content-Type: application/json
+
+{ "countedCash": 600 }

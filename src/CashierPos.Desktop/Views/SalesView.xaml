@@ -1,0 +1,282 @@
+<UserControl x:Class="CashierPos.Desktop.Views.SalesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Loaded="OnLoaded"
+             DataContextChanged="OnDataContextChanged">
+    <UserControl.Resources>
+        <Style x:Key="ModeButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="MinWidth" Value="120" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="4">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="5*" MinWidth="420" />
+            <ColumnDefinition Width="7*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- ===================== Cart ===================== -->
+        <Border Grid.Column="0" Style="{StaticResource CardBorder}">
+            <DockPanel>
+                <TextBox x:Name="BarcodeBox" DockPanel.Dock="Top" FontSize="20" FlowDirection="LeftToRight"
+                         Text="{Binding BarcodeText, UpdateSourceTrigger=PropertyChanged}">
+                    <TextBox.InputBindings>
+                        <KeyBinding Key="Enter" Command="{Binding ScanCommand}" />
+                    </TextBox.InputBindings>
+                </TextBox>
+                <TextBlock DockPanel.Dock="Top" Style="{StaticResource Label}" Margin="6,0,6,6" Text="{Binding Text[Sales.Scan]}" />
+                <TextBlock DockPanel.Dock="Top" Text="{Binding CurrentOrderTitle}" FontSize="18" FontWeight="Bold"
+                           Foreground="{StaticResource Accent}" Margin="6,0,6,4" />
+
+                <StackPanel DockPanel.Dock="Bottom">
+                    <WrapPanel>
+                        <Button Content="{Binding Text[Sales.Plus]}" Command="{Binding PlusCommand}" />
+                        <Button Content="{Binding Text[Sales.Minus]}" Command="{Binding MinusCommand}" />
+                        <Button Content="{Binding Text[Sales.SetQty]}" Command="{Binding SetQtyCommand}" />
+                        <Button Content="{Binding Text[Sales.Note]}" Command="{Binding NoteCommand}" />
+                        <Button Style="{StaticResource DangerButton}" Content="{Binding Text[Sales.Remove]}" Command="{Binding RemoveCommand}" />
+                    </WrapPanel>
+
+                    <TextBlock Text="{Binding DiscountInfo}" Foreground="{StaticResource Brand}" Margin="6,4" TextWrapping="Wrap" />
+
+                    <Grid Margin="6,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Text="{Binding Text[Sales.Subtotal]}" Foreground="{StaticResource Muted}" />
+                        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Subtotal, StringFormat=N2}" />
+                        <TextBlock Grid.Row="1" Text="{Binding Text[Sales.Discount]}" Foreground="{StaticResource Muted}" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding DiscountTotal, StringFormat=N2}" />
+                        <TextBlock Grid.Row="2" Text="{Binding Text[Sales.Tax]}" Foreground="{StaticResource Muted}" />
+                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding TaxTotal, StringFormat=N2}" />
+                        <TextBlock Grid.Row="3" Text="{Binding Text[Sales.Total]}" FontSize="26" FontWeight="Bold" />
+                        <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal">
+                            <TextBlock Text="{Binding Total, StringFormat=N2}" FontSize="30" FontWeight="Bold" />
+                            <TextBlock Text="{Binding Currency}" FontSize="16" Margin="6,0,0,4" VerticalAlignment="Bottom" Foreground="{StaticResource Muted}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <WrapPanel>
+                        <Button Content="{Binding Text[Sales.DiscountBtn]}" Command="{Binding DiscountCommand}" />
+                        <Button Content="{Binding Text[Sales.Coupon]}" Command="{Binding CouponCommand}" />
+                        <Button Content="{Binding Text[Sales.Customer]}" Command="{Binding CustomerCommand}" />
+                        <Button Content="{Binding Text[Sales.Clear]}" Command="{Binding ClearCommand}" />
+                        <Button Style="{StaticResource DangerButton}" Content="{Binding Text[Sales.CancelOrder]}" Command="{Binding CancelOrderCommand}"
+                                Visibility="{Binding HasCurrentOrder, Converter={StaticResource BoolToVisibility}}" />
+                    </WrapPanel>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Style="{StaticResource PrimaryButton}" MinHeight="64" FontSize="18"
+                                Content="{Binding Text[Sales.SendToKitchen]}" Command="{Binding SendToKitchenCommand}"
+                                Visibility="{Binding IsDineIn, Converter={StaticResource BoolToVisibility}}" />
+                        <Button Grid.Column="1" Style="{StaticResource AccentButton}" MinHeight="64" FontSize="22"
+                                Content="{Binding PayText}" Command="{Binding PayCommand}" />
+                    </Grid>
+
+                    <TextBlock Text="{Binding StatusText}" Foreground="{StaticResource Brand}" Margin="6,4" TextWrapping="Wrap" />
+                </StackPanel>
+
+                <DataGrid ItemsSource="{Binding Lines}" SelectedItem="{Binding SelectedLine}" Margin="0,4">
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="{Binding DataContext.Text[Sales.Item], Source={x:Reference BarcodeBox}}" Width="*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding Details}" FontSize="12" Foreground="{StaticResource Muted}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="{Binding DataContext.Text[Sales.Qty], Source={x:Reference BarcodeBox}}" Binding="{Binding Quantity, StringFormat=0.###}" Width="70" />
+                        <DataGridTextColumn Header="{Binding DataContext.Text[Sales.Price], Source={x:Reference BarcodeBox}}" Binding="{Binding UnitPrice, StringFormat=N2}" Width="90" />
+                        <DataGridTextColumn Header="{Binding DataContext.Text[Sales.Total], Source={x:Reference BarcodeBox}}" Binding="{Binding LineTotal, StringFormat=N2}" Width="100" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+
+        <!-- ===================== Right side ===================== -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Order type: sale / dine-in / takeaway -->
+            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="4,6,4,0"
+                        Visibility="{Binding RestaurantEnabled, Converter={StaticResource BoolToVisibility}}">
+                <Button Content="{Binding Text[Sales.Retail]}" Command="{Binding ModeCommand}" CommandParameter="Retail">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource ModeButton}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsRetail}" Value="True">
+                                    <Setter Property="Background" Value="{StaticResource Brand}" />
+                                    <Setter Property="Foreground" Value="White" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+                <Button Content="{Binding Text[Sales.DineIn]}" Command="{Binding ModeCommand}" CommandParameter="DineIn">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource ModeButton}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsDineIn}" Value="True">
+                                    <Setter Property="Background" Value="{StaticResource Brand}" />
+                                    <Setter Property="Foreground" Value="White" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+                <Button Content="{Binding Text[Sales.Takeaway]}" Command="{Binding ModeCommand}" CommandParameter="Takeaway">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource ModeButton}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsTakeaway}" Value="True">
+                                    <Setter Property="Background" Value="{StaticResource Brand}" />
+                                    <Setter Property="Foreground" Value="White" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+            </StackPanel>
+
+            <!-- Tables and open orders -->
+            <Grid Grid.Row="1" Visibility="{Binding RestaurantEnabled, Converter={StaticResource BoolToVisibility}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="3*" />
+                    <ColumnDefinition Width="2*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource CardBorder}">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="{Binding Text[Sales.Tables]}" FontWeight="SemiBold" Margin="4,0,4,4" />
+                        <ScrollViewer MaxHeight="200" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Tables}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Width="84" Height="62" Content="{Binding Label}" FontWeight="SemiBold"
+                                                Command="{Binding DataContext.SelectTableCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}">
+                                            <Button.Style>
+                                                <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                                    <Setter Property="Background" Value="{StaticResource BusyTable}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsFree}" Value="True">
+                                                            <Setter Property="Background" Value="{StaticResource FreeTable}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Button.Style>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+
+                <Border Grid.Column="1" Style="{StaticResource CardBorder}">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="4,0,4,4">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="↻" Command="{Binding RefreshOrdersCommand}" MinWidth="32" Margin="0" />
+                            <TextBlock Text="{Binding Text[Sales.OpenOrders]}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <ScrollViewer MaxHeight="200" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding OpenOrders}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,2">
+                                            <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" MinHeight="36"
+                                                    Content="{Binding DataContext.Text[Sales.HandOver], RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    Command="{Binding DataContext.HandOverCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}"
+                                                    Visibility="{Binding CanHandOver, Converter={StaticResource BoolToVisibility}}" />
+                                            <Button DockPanel.Dock="Right" MinHeight="36"
+                                                    Content="{Binding DataContext.Text[Sales.Ready], RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    Command="{Binding DataContext.MarkReadyCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}"
+                                                    Visibility="{Binding CanMarkReady, Converter={StaticResource BoolToVisibility}}" />
+                                            <Button MinHeight="36" HorizontalContentAlignment="Left"
+                                                    Command="{Binding DataContext.OpenOrderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold" />
+                                                    <TextBlock Text="{Binding StatusText}" Foreground="{StaticResource Muted}" Margin="8,0,0,0" />
+                                                </StackPanel>
+                                            </Button>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+            </Grid>
+
+            <!-- Search and categories -->
+            <StackPanel Grid.Row="2" Margin="2,4,2,0">
+                <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" ToolTip="{Binding Text[Sales.Search]}" />
+                <ItemsControl ItemsSource="{Binding Categories}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Style="{StaticResource ChipButton}" Content="{Binding Name}"
+                                    Command="{Binding DataContext.SelectCategoryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    CommandParameter="{Binding}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+            <!-- Product tiles -->
+            <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto" Margin="2,4">
+                <ItemsControl ItemsSource="{Binding Products}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Style="{StaticResource TileButton}"
+                                    Command="{Binding DataContext.AddProductCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    CommandParameter="{Binding}">
+                                <DockPanel Margin="2">
+                                    <TextBlock DockPanel.Dock="Bottom" Text="{Binding Price}" FontWeight="Bold" Foreground="{StaticResource Brand}" />
+                                    <TextBlock Text="{Binding Name}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" />
+                                </DockPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</UserControl>

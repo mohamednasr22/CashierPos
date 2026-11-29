@@ -1,0 +1,25 @@
+<Window x:Class="CashierPos.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:CashierPos.Desktop.ViewModels"
+        xmlns:views="clr-namespace:CashierPos.Desktop.Views"
+        Title="{Binding Text[App.Title]}"
+        WindowState="Maximized"
+        MinWidth="1100" MinHeight="700"
+        FontFamily="Segoe UI" FontSize="15"
+        Background="{StaticResource Surface}"
+        FlowDirection="{Binding Text.IsRightToLeft, Converter={StaticResource FlowDir}}">
+    <Window.Resources>
+        <DataTemplate DataType="{x:Type vm:SetupViewModel}">
+            <views:SetupView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:LoginViewModel}">
+            <views:LoginView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ShellViewModel}">
+            <views:ShellView />
+        </DataTemplate>
+    </Window.Resources>
+
+    <ContentControl Content="{Binding Current}" Focusable="False" />
+</Window>

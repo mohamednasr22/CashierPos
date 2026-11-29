@@ -1,0 +1,33 @@
+<UserControl x:Class="CashierPos.Desktop.Views.InvoicesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border Style="{StaticResource CardBorder}" Margin="10">
+        <DockPanel>
+            <DockPanel DockPanel.Dock="Top">
+                <Button DockPanel.Dock="Right" Content="{Binding Text[Invoices.Refresh]}" Command="{Binding RefreshCommand}" />
+                <TextBlock x:Name="TitleText" Style="{StaticResource Heading}" Text="{Binding Text[Invoices.Title]}" VerticalAlignment="Center" />
+            </DockPanel>
+
+            <DataGrid ItemsSource="{Binding Rows}">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="{Binding DataContext.Text[Invoices.Number], Source={x:Reference TitleText}}" Binding="{Binding Number}" Width="160" />
+                    <DataGridTextColumn Header="{Binding DataContext.Text[Invoices.Time], Source={x:Reference TitleText}}" Binding="{Binding Time}" Width="150" />
+                    <DataGridTextColumn Header="{Binding DataContext.Text[Invoices.Type], Source={x:Reference TitleText}}" Binding="{Binding Type}" Width="140" />
+                    <DataGridTextColumn Header="{Binding DataContext.Text[Invoices.Cashier], Source={x:Reference TitleText}}" Binding="{Binding Cashier}" Width="140" />
+                    <DataGridTextColumn Header="{Binding DataContext.Text[Sales.Total], Source={x:Reference TitleText}}" Binding="{Binding Total}" Width="110" />
+                    <DataGridTextColumn Header="{Binding DataContext.Text[Invoices.Sync], Source={x:Reference TitleText}}" Binding="{Binding Sync}" Width="*" />
+                    <DataGridTemplateColumn Width="130">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Button MinHeight="30" Margin="2" Padding="8,2"
+                                        Content="{Binding DataContext.Text[Invoices.Reprint], RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        Command="{Binding DataContext.ReprintCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </DockPanel>
+    </Border>
+</UserControl>

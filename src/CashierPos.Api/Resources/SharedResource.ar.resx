@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Error.NotFound" xml:space="preserve"><value>العنصر المطلوب غير موجود.</value></data>
+  <data name="Error.ShiftNotOpen" xml:space="preserve"><value>افتح وردية على هذا الجهاز قبل البيع.</value></data>
+  <data name="Error.ShiftAlreadyOpen" xml:space="preserve"><value>توجد وردية مفتوحة بالفعل على هذا الجهاز.</value></data>
+  <data name="Error.EmptyCart" xml:space="preserve"><value>أضف صنفًا واحدًا على الأقل.</value></data>
+  <data name="Error.InvalidQuantity" xml:space="preserve"><value>يجب أن تكون الكمية أكبر من صفر.</value></data>
+  <data name="Error.InvalidAmount" xml:space="preserve"><value>المبلغ غير صحيح.</value></data>
+  <data name="Error.InvalidDiscount" xml:space="preserve"><value>يجب أن يكون الخصم بين 0 و 100%.</value></data>
+  <data name="Error.ProductNotFound" xml:space="preserve"><value>لا يوجد منتج بالكود "{0}".</value></data>
+  <data name="Error.ProductInactive" xml:space="preserve"><value>"{0}" غير متاح للبيع.</value></data>
+  <data name="Error.InsufficientStock" xml:space="preserve"><value>الكمية المتوفرة من "{0}" غير كافية.</value></data>
+  <data name="Error.PaymentInsufficient" xml:space="preserve"><value>الإجمالي {0:N2} والمدفوع {1:N2} فقط.</value></data>
+  <data name="Error.NonCashOverpayment" xml:space="preserve"><value>لا يمكن أن يزيد الدفع بالبطاقة أو المحفظة عن الإجمالي. الباقي يُرد نقدًا فقط.</value></data>
+  <data name="Error.ManagerApprovalRequired" xml:space="preserve"><value>هذا الخصم يحتاج إلى رمز المدير.</value></data>
+  <data name="Error.InvalidCredentials" xml:space="preserve"><value>اسم المستخدم أو كلمة المرور غير صحيحة.</value></data>
+  <data name="Error.ReturnQuantityExceeded" xml:space="preserve"><value>كمية المرتجع من "{0}" أكبر من الكمية المباعة.</value></data>
+  <data name="Error.TableRequired" xml:space="preserve"><value>اختر طاولة لطلب الصالة.</value></data>
+  <data name="Error.TableNotAvailable" xml:space="preserve"><value>الطاولة {0} غير متاحة.</value></data>
+  <data name="Error.TakeawayMustBePaidFirst" xml:space="preserve"><value>طلبات التيك أواي تُدفع قبل إرسالها إلى المطبخ.</value></data>
+  <data name="Error.UnsentItems" xml:space="preserve"><value>أرسل كل الأصناف إلى المطبخ قبل إغلاق الحساب.</value></data>
+  <data name="Error.OrderAlreadyPaid" xml:space="preserve"><value>تم دفع هذا الطلب بالفعل.</value></data>
+  <data name="Error.OrderClosed" xml:space="preserve"><value>هذا الطلب مغلق.</value></data>
+  <data name="Error.NothingToSend" xml:space="preserve"><value>لا توجد أصناف جديدة لإرسالها إلى المطبخ.</value></data>
+  <data name="Error.InvalidOrderState" xml:space="preserve"><value>هذا الإجراء غير مسموح في المرحلة الحالية للطلب.</value></data>
+  <data name="Error.DuplicateBarcode" xml:space="preserve"><value>الباركود "{0}" مستخدم لمنتج آخر.</value></data>
+  <data name="Error.DuplicateSku" xml:space="preserve"><value>الكود "{0}" مستخدم لمنتج آخر.</value></data>
+  <data name="Error.DuplicateName" xml:space="preserve"><value>"{0}" موجود بالفعل.</value></data>
+  <data name="Error.Concurrency" xml:space="preserve"><value>قام مستخدم آخر بتعديل هذه البيانات في نفس الوقت. حاول مرة أخرى.</value></data>
+  <data name="Receipt.Invoice" xml:space="preserve"><value>فاتورة</value></data>
+  <data name="Receipt.Return" xml:space="preserve"><value>مرتجع</value></data>
+  <data name="Receipt.Original" xml:space="preserve"><value>الفاتورة الأصلية</value></data>
+  <data name="Receipt.Date" xml:space="preserve"><value>التاريخ</value></data>
+  <data name="Receipt.Cashier" xml:space="preserve"><value>الكاشير</value></data>
+  <data name="Receipt.Table" xml:space="preserve"><value>طاولة</value></data>
+  <data name="Receipt.Order" xml:space="preserve"><value>طلب</value></data>
+  <data name="Receipt.Customer" xml:space="preserve"><value>العميل</value></data>
+  <data name="Receipt.Subtotal" xml:space="preserve"><value>المجموع</value></data>
+  <data name="Receipt.Discount" xml:space="preserve"><value>الخصم</value></data>
+  <data name="Receipt.Tax" xml:space="preserve"><value>الضريبة</value></data>
+  <data name="Receipt.Total" xml:space="preserve"><value>الإجمالي</value></data>
+  <data name="Receipt.Paid" xml:space="preserve"><value>المدفوع</value></data>
+  <data name="Receipt.Change" xml:space="preserve"><value>الباقي</value></data>
+  <data name="Receipt.ThankYou" xml:space="preserve"><value>شكرًا لزيارتكم!</value></data>
+  <data name="OrderType.Retail" xml:space="preserve"><value>بيع</value></data>
+  <data name="OrderType.DineIn" xml:space="preserve"><value>صالة</value></data>
+  <data name="OrderType.Takeaway" xml:space="preserve"><value>تيك أواي</value></data>
+  <data name="PaymentMethod.Cash" xml:space="preserve"><value>نقدي</value></data>
+  <data name="PaymentMethod.Card" xml:space="preserve"><value>بطاقة</value></data>
+  <data name="PaymentMethod.Wallet" xml:space="preserve"><value>محفظة</value></data>
+  <data name="PaymentMethod.StoreCredit" xml:space="preserve"><value>رصيد المتجر</value></data>
+</root>

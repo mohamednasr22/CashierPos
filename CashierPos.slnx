@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CashierPos.Domain/CashierPos.Domain.csproj" />
+    <Project Path="src/CashierPos.Application/CashierPos.Application.csproj" />
+    <Project Path="src/CashierPos.Infrastructure/CashierPos.Infrastructure.csproj" />
+    <Project Path="src/CashierPos.Api/CashierPos.Api.csproj" />
+    <Project Path="src/CashierPos.Desktop/CashierPos.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CashierPos.Tests/CashierPos.Tests.csproj" />
+  </Folder>
+</Solution>
