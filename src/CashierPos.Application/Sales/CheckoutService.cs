@@ -76,7 +76,7 @@ public sealed class CheckoutService(
 
         // 3. Totals and tax
         var priced = draft.Lines.Select((l, i) => new PricedLine(i, l.Quantity, l.UnitPrice, l.Product.TaxRate)).ToList();
-        var totals = InvoiceCalculator.Calculate(priced, discounts, draft.ManualDiscountPercent, settings.PricesIncludeTax);
+        var totals = InvoiceCalculator.Calculate(priced, discounts, draft.ManualDiscountPercent, settings.PricesIncludeTax, vatFromNet: settings.ZatcaEnabled);
 
         // 4. Payments: split payments allowed, change only from cash
         var payments = draft.Payments ?? [];

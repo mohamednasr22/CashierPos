@@ -23,8 +23,15 @@ public sealed class PrintService(TerminalConfig config, IDialogService dialogs) 
     public void Receipt(Invoice invoice, StoreSettings settings)
     {
         var doc = NewDocument();
+        // Saudi ZATCA: the receipt is a simplified tax invoice with the seller's VAT number and the e-invoice QR.
+        var einvoice = settings.ZatcaEnabled ? ZatcaTerminal.Find(invoice.Id) : null;
         Center(doc, settings.StoreName, 18, bold: true);
         if (!string.IsNullOrWhiteSpace(settings.ReceiptHeader)) Center(doc, settings.ReceiptHeader, 12);
+        if (settings.ZatcaEnabled && settings.EInvoicing is { } seller)
+        {
+            Center(doc, Loc.T(invoice.IsReturn ? "Receipt.CreditNote" : "Receipt.SimplifiedTaxInvoice"), 15, bold: true);
+            Center(doc, $"{Loc.T("Receipt.VatNumber")}: {seller.VatNumber}", 12);
+        }
         Rule(doc);
 
         Pair(doc, Loc.T("Receipt.Invoice"), invoice.Number);
@@ -54,9 +61,10 @@ public sealed class PrintService(TerminalConfig config, IDialogService dialogs) 
         foreach (var p in invoice.Payments) Pair(doc, Loc.T("Pay." + p.Method), p.Amount.ToString("N2"));
         if (invoice.Change > 0) Pair(doc, Loc.T("Receipt.Change"), invoice.Change.ToString("N2"));
         Rule(doc);
+        if (einvoice is not null) QrCode(doc, einvoice.Qr);
         Center(doc, string.IsNullOrWhiteSpace(settings.ReceiptFooter) ? Loc.T("Receipt.ThankYou") : settings.ReceiptFooter, 12);
 
-        Print(doc, config.ReceiptPrinter, $"Receipt {invoice.Number}");
+        Print(doc, config.ReceiptPrinter, $"Receipt {invoice.Number}", extraHeight: einvoice is null ? 0 : 200);
     }
 
     public void KitchenTicket(KitchenTicketDto ticket, StoreSettings settings)
@@ -140,7 +148,26 @@ public sealed class PrintService(TerminalConfig config, IDialogService dialogs) 
         doc.Blocks.Add(new BlockUIContainer(grid) { Margin = new Thickness(0) });
     }
 
-    private void Print(FlowDocument doc, string printerName, string description)
+    /// <summary>The ZATCA QR (base64 TLV text) as a square image, centred.</summary>
+    private static void QrCode(FlowDocument doc, string text)
+    {
+        using var generator = new QRCoder.QRCodeGenerator();
+        using var data = generator.CreateQrCode(text, QRCoder.QRCodeGenerator.ECCLevel.M);
+        var png = new QRCoder.PngByteQRCode(data).GetGraphic(6);
+
+        var image = new System.Windows.Media.Imaging.BitmapImage();
+        image.BeginInit();
+        image.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+        image.StreamSource = new MemoryStream(png);
+        image.EndInit();
+        image.Freeze();
+
+        var view = new Image { Source = image, Width = 170, Height = 170, Margin = new Thickness(0, 6, 0, 6) };
+        RenderOptions.SetBitmapScalingMode(view, BitmapScalingMode.NearestNeighbor);
+        doc.Blocks.Add(new BlockUIContainer(view) { TextAlignment = TextAlignment.Center });
+    }
+
+    private void Print(FlowDocument doc, string printerName, string description, double extraHeight = 0)
     {
         try
         {
@@ -149,7 +176,7 @@ public sealed class PrintService(TerminalConfig config, IDialogService dialogs) 
             if (queue is not null) dialog.PrintQueue = queue;
 
             // Continuous paper: make the page as long as the content.
-            doc.PageHeight = Math.Max(400, doc.Blocks.Count * 24 + 80);
+            doc.PageHeight = Math.Max(400, doc.Blocks.Count * 24 + 80 + extraHeight);
             IDocumentPaginatorSource source = doc;
             dialog.PrintDocument(source.DocumentPaginator, description);
         }

@@ -5,6 +5,7 @@
     <Project Path="src/CashierPos.Infrastructure/CashierPos.Infrastructure.csproj" />
     <Project Path="src/CashierPos.Api/CashierPos.Api.csproj" />
     <Project Path="src/CashierPos.Desktop/CashierPos.Desktop.csproj" />
+    <Project Path="src/CashierPos.Zatca/CashierPos.Zatca.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/CashierPos.Tests/CashierPos.Tests.csproj" />

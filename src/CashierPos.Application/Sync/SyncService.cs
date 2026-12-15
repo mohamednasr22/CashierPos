@@ -152,6 +152,27 @@ public sealed class SyncService(IPosDbContext db, ICurrentUser user, TimeProvide
 
             db.Invoices.Add(invoice);
 
+            if (dto.EInvoice is { } e)
+            {
+                db.EInvoiceDocuments.Add(new CashierPos.Domain.EInvoicing.EInvoiceDocument
+                {
+                    InvoiceId = invoice.Id,
+                    InvoiceNumber = invoice.Number,
+                    TerminalCode = invoice.TerminalCode,
+                    Uuid = e.Uuid,
+                    Counter = e.Counter,
+                    PreviousHash = e.PreviousHash,
+                    Hash = e.Hash,
+                    Qr = e.Qr,
+                    Xml = e.Xml,
+                    Signed = e.Signed,
+                    Kind = e.Kind,
+                    // Signed invoices wait to be reported to ZATCA; unsigned ones (no certificate yet) are kept as issued.
+                    Status = e.Signed ? CashierPos.Domain.EInvoicing.EInvoiceStatus.Pending : CashierPos.Domain.EInvoicing.EInvoiceStatus.NotSigned,
+                    CreatedAt = e.CreatedAt,
+                });
+            }
+
             // The sale already happened at the till, so stock may go negative here.
             foreach (var l in dto.Lines)
                 await StockLedger.DeductForSaleAsync(db, products[l.ProductId], l.Quantity, warehouse.Id, invoice.Number,

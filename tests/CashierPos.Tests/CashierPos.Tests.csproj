@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\CashierPos.Application\CashierPos.Application.csproj" />
+    <ProjectReference Include="..\..\src\CashierPos.Zatca\CashierPos.Zatca.csproj" />
   </ItemGroup>
 
 </Project>

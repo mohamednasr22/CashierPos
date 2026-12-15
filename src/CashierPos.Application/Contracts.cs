@@ -140,7 +140,12 @@ public sealed record SyncInvoiceDto(
     OrderType OrderType, string? TableNumber, int? OrderNumber, string? CustomerName, string? CustomerPhone,
     decimal Subtotal, decimal DiscountTotal, decimal TaxTotal, decimal Total, decimal Paid, decimal Change,
     decimal ManualDiscountPercent, string? ApprovedBy, List<string> AppliedPromotions,
-    List<SyncInvoiceLineDto> Lines, List<SyncPaymentDto> Payments);
+    List<SyncInvoiceLineDto> Lines, List<SyncPaymentDto> Payments, SyncEInvoiceDto? EInvoice = null);
+
+/// <summary>The e-invoice the till issued with the sale (Saudi ZATCA): XML as issued, hash chain position and QR.</summary>
+public sealed record SyncEInvoiceDto(
+    Guid Uuid, long Counter, string PreviousHash, string Hash, string Qr, string Xml, bool Signed,
+    CashierPos.Domain.EInvoicing.EInvoiceKind Kind, DateTimeOffset CreatedAt);
 
 public sealed record SyncUploadRequest(string TerminalCode, List<SyncShiftDto> Shifts, List<SyncInvoiceDto> Invoices);
 

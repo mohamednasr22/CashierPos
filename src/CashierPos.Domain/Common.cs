@@ -57,6 +57,7 @@ public static class ErrorCodes
     public const string InvalidOrderState = "Error.InvalidOrderState";
     public const string DuplicateBarcode = "Error.DuplicateBarcode";
     public const string DuplicateSku = "Error.DuplicateSku";
+    public const string EInvoicingInvalid = "Error.EInvoicingInvalid";
     public const string DuplicateName = "Error.DuplicateName";
     public const string Concurrency = "Error.Concurrency";
 }

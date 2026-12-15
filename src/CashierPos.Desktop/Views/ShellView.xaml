@@ -13,6 +13,12 @@
         <DataTemplate DataType="{x:Type vm:ShiftViewModel}">
             <views:ShiftView />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ProductsViewModel}">
+            <views:ProductsView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ZatcaViewModel}">
+            <views:ZatcaView />
+        </DataTemplate>
     </UserControl.Resources>
 
     <DockPanel>
@@ -44,6 +50,10 @@
                     <Button Content="{Binding Text[Shell.Sales]}" Command="{Binding ShowSalesCommand}" MinHeight="36" />
                     <Button Content="{Binding Text[Shell.Invoices]}" Command="{Binding ShowInvoicesCommand}" MinHeight="36" />
                     <Button Content="{Binding Text[Shell.Shift]}" Command="{Binding ShowShiftCommand}" MinHeight="36" />
+                    <Button Content="{Binding Text[Shell.Products]}" Command="{Binding ShowProductsCommand}" MinHeight="36"
+                            Visibility="{Binding CanManageProducts, Converter={StaticResource BoolToVisibility}}" />
+                    <Button Content="{Binding Text[Shell.Zatca]}" Command="{Binding ShowZatcaCommand}" MinHeight="36"
+                            Visibility="{Binding CanManageZatca, Converter={StaticResource BoolToVisibility}}" />
                 </StackPanel>
             </DockPanel>
         </Border>

@@ -32,6 +32,7 @@ public interface IPosDbContext
     DbSet<Role> Roles { get; }
     DbSet<AppUser> Users { get; }
     DbSet<AuditLog> AuditLogs { get; }
+    DbSet<CashierPos.Domain.EInvoicing.EInvoiceDocument> EInvoiceDocuments { get; }
 
     DatabaseFacade Database { get; }
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);

@@ -9,6 +9,7 @@ using CashierPos.Domain.Common;
 using CashierPos.Domain.Enums;
 using CashierPos.Domain.Identity;
 using CashierPos.Domain.Promotions;
+using CashierPos.Domain.Settings;
 using Microsoft.EntityFrameworkCore;
 
 namespace CashierPos.Api.Endpoints;
@@ -122,6 +123,7 @@ public static class CatalogEndpoints
 
             var product = new Product();
             Apply(product, r, settings.DefaultTaxRate);
+            EnsureZatcaRate(settings, product);
             foreach (var code in (r.Barcodes ?? []).Select(c => c.Trim()).Where(c => c.Length > 0).Distinct())
             {
                 await EnsureBarcodeFreeAsync(db, code, ct);
@@ -142,6 +144,7 @@ public static class CatalogEndpoints
 
             var oldPrice = product.Price;
             Apply(product, r, product.TaxRate);
+            EnsureZatcaRate(await db.GetSettingsAsync(ct), product);
             if (oldPrice != product.Price)
                 db.AddAudit(me, "catalog.price.change", nameof(Product), product.Id, $"{oldPrice} → {product.Price}");
             await db.SaveChangesAsync(ct);
@@ -234,6 +237,13 @@ public static class CatalogEndpoints
         }).RequirePermission(Permissions.PromotionsManage);
 
         return api;
+    }
+
+    /// <summary>With Saudi e-invoicing on, only rates ZATCA accepts may be sold (BR-KSA-84).</summary>
+    private static void EnsureZatcaRate(StoreSettings settings, Product product)
+    {
+        if (settings.ZatcaEnabled && !CashierPos.Zatca.ZatcaMapping.IsAllowedRate(product.TaxRate))
+            throw new DomainException(ErrorCodes.EInvoicingInvalid, $"VAT rate {product.TaxRate}% is not accepted by ZATCA (only 15, 5 or 0%).");
     }
 
     private static void Apply(Product p, SaveProductRequest r, decimal defaultTaxRate)

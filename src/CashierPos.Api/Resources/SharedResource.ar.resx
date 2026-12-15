@@ -30,6 +30,7 @@
   <data name="Error.DuplicateBarcode" xml:space="preserve"><value>الباركود "{0}" مستخدم لمنتج آخر.</value></data>
   <data name="Error.DuplicateSku" xml:space="preserve"><value>الكود "{0}" مستخدم لمنتج آخر.</value></data>
   <data name="Error.DuplicateName" xml:space="preserve"><value>"{0}" موجود بالفعل.</value></data>
+  <data name="Error.EInvoicingInvalid" xml:space="preserve"><value>بيانات الفوترة الإلكترونية ناقصة: {0}</value></data>
   <data name="Error.Concurrency" xml:space="preserve"><value>قام مستخدم آخر بتعديل هذه البيانات في نفس الوقت. حاول مرة أخرى.</value></data>
   <data name="Receipt.Invoice" xml:space="preserve"><value>فاتورة</value></data>
   <data name="Receipt.Return" xml:space="preserve"><value>مرتجع</value></data>

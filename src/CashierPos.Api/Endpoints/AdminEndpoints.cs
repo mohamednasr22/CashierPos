@@ -28,7 +28,8 @@ public sealed record SaveRoleRequest(string Name, List<string> Permissions);
 public sealed record UpdateSettingsRequest(
     string StoreName, BusinessProfile Profile, List<string>? EnabledFeatures, string Currency, string DefaultCulture,
     bool PricesIncludeTax, decimal DefaultTaxRate, decimal MaxCashierDiscountPercent, bool AllowNegativeStock,
-    string ScaleWeightPrefix, string ScalePricePrefix, string? ReceiptHeader, string? ReceiptFooter);
+    string ScaleWeightPrefix, string ScalePricePrefix, string? ReceiptHeader, string? ReceiptFooter,
+    CashierPos.Domain.EInvoicing.EInvoicingSettings? EInvoicing = null);
 
 public static class AdminEndpoints
 {
@@ -154,6 +155,27 @@ public static class AdminEndpoints
             s.ScalePricePrefix = r.ScalePricePrefix;
             s.ReceiptHeader = r.ReceiptHeader;
             s.ReceiptFooter = r.ReceiptFooter;
+            if (r.EInvoicing is { } einvoicing)
+            {
+                if (einvoicing.IsSaudi)
+                {
+                    var errors = CashierPos.Zatca.ZatcaMapping.Validate(einvoicing).ToList();
+                    if (!string.Equals(r.Currency, CashierPos.Zatca.ZatcaConstants.Currency, StringComparison.OrdinalIgnoreCase))
+                        errors.Add("Currency must be SAR.");
+                    if (!CashierPos.Zatca.ZatcaMapping.IsAllowedRate(r.DefaultTaxRate))
+                        errors.Add("The default VAT rate must be 15, 5 or 0%.");
+                    // ZATCA rejects invoices with other rates (BR-KSA-84), so products must be on Saudi rates before switching on.
+                    var badRates = (await db.Products.Where(p => p.IsActive && p.TaxRate != 0m && p.TaxRate != 5m && p.TaxRate != 15m)
+                        .OrderBy(p => p.Sku).Select(p => new { p.Sku, p.TaxRate }).Take(6).ToListAsync(ct))
+                        .Select(p => $"{p.Sku} ({p.TaxRate.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}%)").ToList();
+                    if (badRates.Count > 0)
+                        errors.Add($"Active products with VAT rates ZATCA does not accept (only 15, 5 or 0%): {string.Join(", ", badRates.Take(5))}{(badRates.Count > 5 ? ", …" : "")}.");
+                    if (errors.Count > 0) throw new DomainException(ErrorCodes.EInvoicingInvalid, string.Join(" ", errors));
+                }
+                s.EInvoicing = einvoicing;
+                db.AddAudit(me, "settings.einvoicing", nameof(StoreSettings), s.Id,
+                    einvoicing.IsSaudi ? $"ZATCA on, VAT {einvoicing.VatNumber}" : "e-invoicing off");
+            }
             db.AddAudit(me, "settings.update", nameof(StoreSettings), s.Id, $"profile {s.Profile}");
             await db.SaveChangesAsync(ct);
             return TypedResults.Ok(s);

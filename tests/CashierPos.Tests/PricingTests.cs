@@ -115,6 +115,36 @@ public class InvoiceCalculatorTests
     }
 
     [Fact]
+    public void Zatca_mode_computes_vat_from_the_net_amount()
+    {
+        // 0.735 kg × 55.00 = 40.43 including 14%: net 35.46, VAT round(35.46 × 14%) = 4.96, not 40.43 − 35.46 = 4.97.
+        var lines = new List<PricedLine> { new(0, 1, 45m, 14m), new(1, 0.735m, 55m, 14m) };
+
+        var totals = InvoiceCalculator.Calculate(lines, DiscountResult.None, 0, pricesIncludeTax: true, vatFromNet: true);
+
+        var second = totals.Lines[1];
+        Assert.Equal(35.46m, second.NetTotal - second.TaxAmount);
+        Assert.Equal(4.96m, second.TaxAmount);
+        foreach (var line in totals.Lines)
+        {
+            var net = line.NetTotal - line.TaxAmount;
+            Assert.Equal(Money.Round(net * 0.14m), line.TaxAmount);
+        }
+        // Invoice VAT = round(Σ net × 14%) = round(74.93 × 0.14) = 10.49; total = net + VAT.
+        Assert.Equal(10.49m, totals.TaxTotal);
+        Assert.Equal(74.93m + 10.49m, totals.Total);
+    }
+
+    [Fact]
+    public void Zatca_mode_with_prices_excluding_tax_matches_normal_rounding_for_a_single_line()
+    {
+        var lines = new List<PricedLine> { new(0, 2, 50m, 15m) };
+        var totals = InvoiceCalculator.Calculate(lines, DiscountResult.None, 0, pricesIncludeTax: false, vatFromNet: true);
+        Assert.Equal(15m, totals.TaxTotal);
+        Assert.Equal(115m, totals.Total);
+    }
+
+    [Fact]
     public void Manual_discount_is_spread_over_lines_without_losing_cents()
     {
         var lines = new List<PricedLine> { new(0, 1, 10m, 0m), new(1, 1, 10m, 0m), new(2, 1, 10m, 0m) };

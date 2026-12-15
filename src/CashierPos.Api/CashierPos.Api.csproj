@@ -8,6 +8,7 @@
   <ItemGroup>
     <ProjectReference Include="..\CashierPos.Application\CashierPos.Application.csproj" />
     <ProjectReference Include="..\CashierPos.Infrastructure\CashierPos.Infrastructure.csproj" />
+    <ProjectReference Include="..\CashierPos.Zatca\CashierPos.Zatca.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -18,7 +18,13 @@ public sealed record InvoiceTotals(IReadOnlyList<CalculatedLine> Lines, decimal 
 /// </summary>
 public static class InvoiceCalculator
 {
-    public static InvoiceTotals Calculate(IReadOnlyList<PricedLine> lines, DiscountResult discounts, decimal manualDiscountPercent, bool pricesIncludeTax)
+    /// <param name="vatFromNet">
+    /// Saudi ZATCA rules: VAT is always computed from the net amount — per line round(net × rate), and for the invoice
+    /// round(Σ net × rate) per rate — and the total is net + VAT. With tax-inclusive prices the net is the price ÷ (1 + rate),
+    /// so the total can differ from the sum of shelf prices by a halala. Without it, tax is taken out of the inclusive price.
+    /// </param>
+    public static InvoiceTotals Calculate(IReadOnlyList<PricedLine> lines, DiscountResult discounts, decimal manualDiscountPercent, bool pricesIncludeTax,
+        bool vatFromNet = false)
     {
         var gross = lines.Select(l => Money.Round(l.Quantity * l.UnitPrice)).ToArray();
         var lineDiscount = lines.Select(l => discounts.LineDiscountFor(l.Index)).ToArray();
@@ -40,7 +46,13 @@ public static class InvoiceCalculator
             var rate = lines[i].TaxRate / 100m;
 
             decimal tax, net;
-            if (pricesIncludeTax)
+            if (vatFromNet)
+            {
+                var exclusive = pricesIncludeTax ? Money.Round(taxable / (1m + rate)) : taxable;
+                tax = Money.Round(exclusive * rate);
+                net = exclusive + tax;
+            }
+            else if (pricesIncludeTax)
             {
                 tax = Money.Round(taxable - taxable / (1m + rate));
                 net = taxable;
@@ -51,6 +63,16 @@ public static class InvoiceCalculator
                 net = taxable + tax;
             }
             result.Add(new CalculatedLine(lines[i].Index, gross[i], discount, tax, net));
+        }
+
+        if (vatFromNet)
+        {
+            // Invoice VAT per rate from the summed net amounts (ZATCA BR-S-09), so it can differ from the sum of line VAT.
+            var exclusiveTotal = result.Sum(l => l.NetTotal - l.TaxAmount);
+            var taxTotal = result.Select((l, i) => (Rate: lines[i].TaxRate, Net: l.NetTotal - l.TaxAmount))
+                .GroupBy(x => x.Rate)
+                .Sum(g => Money.Round(g.Sum(x => x.Net) * g.Key / 100m));
+            return new InvoiceTotals(result, gross.Sum(), result.Sum(l => l.Discount), taxTotal, exclusiveTotal + taxTotal);
         }
 
         return new InvoiceTotals(

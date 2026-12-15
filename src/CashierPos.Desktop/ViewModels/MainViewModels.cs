@@ -200,11 +200,15 @@ public sealed class ShellViewModel : ObservableObject
         Sales = new SalesViewModel(s);
         Invoices = new InvoicesViewModel(s);
         Shift = new ShiftViewModel(s);
+        Products = new ProductsViewModel(s);
+        Zatca = new ZatcaViewModel(s);
         currentPage = Sales;
 
         ShowSalesCommand = new RelayCommand(() => CurrentPage = Sales);
         ShowInvoicesCommand = new AsyncRelayCommand(async () => { CurrentPage = Invoices; await Invoices.LoadAsync(); });
         ShowShiftCommand = new AsyncRelayCommand(async () => { CurrentPage = Shift; await Shift.LoadAsync(); });
+        ShowProductsCommand = new AsyncRelayCommand(async () => { CurrentPage = Products; await Products.LoadAsync(); });
+        ShowZatcaCommand = new AsyncRelayCommand(async () => { CurrentPage = Zatca; await Zatca.LoadAsync(); });
         SyncNowCommand = new AsyncRelayCommand(() => Task.Run(() => s.Sync.SyncNowAsync(pullCatalog: true)));
         LogoutCommand = new RelayCommand(Logout);
         LanguageCommand = new RelayCommand(() =>
@@ -224,6 +228,11 @@ public sealed class ShellViewModel : ObservableObject
     public SalesViewModel Sales { get; }
     public InvoicesViewModel Invoices { get; }
     public ShiftViewModel Shift { get; }
+    public ProductsViewModel Products { get; }
+    public bool CanManageProducts => s.Session.Has(Domain.Identity.Permissions.CatalogManage);
+    public ZatcaViewModel Zatca { get; }
+    /// <summary>Saudi e-invoicing is switched on and the user may change settings.</summary>
+    public bool CanManageZatca => s.Catalog.Settings.ZatcaEnabled && s.Session.Has(Domain.Identity.Permissions.SettingsManage);
 
     public object CurrentPage { get => currentPage; private set => Set(ref currentPage, value); }
     public string StoreName => s.Catalog.Settings.StoreName;
@@ -234,6 +243,8 @@ public sealed class ShellViewModel : ObservableObject
     public RelayCommand ShowSalesCommand { get; }
     public AsyncRelayCommand ShowInvoicesCommand { get; }
     public AsyncRelayCommand ShowShiftCommand { get; }
+    public AsyncRelayCommand ShowProductsCommand { get; }
+    public AsyncRelayCommand ShowZatcaCommand { get; }
     public AsyncRelayCommand SyncNowCommand { get; }
     public RelayCommand LogoutCommand { get; }
     public RelayCommand LanguageCommand { get; }
@@ -243,6 +254,7 @@ public sealed class ShellViewModel : ObservableObject
     private void OnCatalogChanged() => Ui.Run(() =>
     {
         OnPropertyChanged(nameof(StoreName));
+        OnPropertyChanged(nameof(CanManageZatca));
         Sales.OnCatalogChanged();
     });
 

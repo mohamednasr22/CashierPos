@@ -28,7 +28,8 @@ public sealed class LocalSalesService(CatalogCache catalog, Session session, Ter
         var cart = items.Select((item, i) => new CartLine(i, item.ProductId, catalog.Find(item.ProductId)?.CategoryId, item.Quantity, item.UnitPrice)).ToList();
         var discounts = DiscountEngine.Calculate(cart, catalog.Promotions, DateTimeOffset.Now, coupon);
         var priced = items.Select((item, i) => new PricedLine(i, item.Quantity, item.UnitPrice, catalog.Find(item.ProductId)?.TaxRate ?? 0m)).ToList();
-        var totals = InvoiceCalculator.Calculate(priced, discounts, manualDiscountPercent, catalog.Settings.PricesIncludeTax);
+        var totals = InvoiceCalculator.Calculate(priced, discounts, manualDiscountPercent, catalog.Settings.PricesIncludeTax,
+            vatFromNet: catalog.Settings.ZatcaEnabled);
         return new CartPreview(totals, discounts);
     }
 
@@ -112,6 +113,8 @@ public sealed class LocalSalesService(CatalogCache catalog, Session session, Ter
             invoice.Payments.Add(new Payment { InvoiceId = invoice.Id, Method = p.Method, Amount = p.Amount });
 
         db.Invoices.Add(invoice);
+        if (catalog.Settings.ZatcaEnabled)
+            await ZatcaTerminal.IssueAsync(db, invoice, catalog.Settings.EInvoicing!, id => catalog.Find(id)?.Unit ?? "pcs");
         db.Enqueue(OutboxItem.InvoiceKind, invoice.Id);
         beforeSave?.Invoke(db, invoice);
 

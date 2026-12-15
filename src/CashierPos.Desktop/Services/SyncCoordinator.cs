@@ -132,6 +132,8 @@ public sealed class SyncCoordinator(ApiClient api, CatalogCache catalog, Termina
         var invoiceIds = pending.Where(o => o.Kind == OutboxItem.InvoiceKind).Select(o => o.EntityId).ToList();
         var invoices = await db.Invoices.AsNoTracking().Include(i => i.Lines).Include(i => i.Payments)
             .Where(i => invoiceIds.Contains(i.Id)).ToListAsync();
+        var einvoices = await db.EInvoiceDocuments.AsNoTracking().Where(d => invoiceIds.Contains(d.InvoiceId))
+            .ToDictionaryAsync(d => d.InvoiceId);
 
         // Always send the shifts the invoices belong to, so the server can link them (it ignores duplicates).
         var shiftIds = pending.Where(o => o.Kind == OutboxItem.ShiftKind).Select(o => o.EntityId)
@@ -141,7 +143,7 @@ public sealed class SyncCoordinator(ApiClient api, CatalogCache catalog, Termina
         var request = new SyncUploadRequest(
             config.TerminalCode,
             shifts.Select(ToDto).ToList(),
-            invoices.Select(ToDto).ToList());
+            invoices.Select(i => ToDto(i, einvoices.GetValueOrDefault(i.Id))).ToList());
 
         var result = await api.UploadAsync(request);
         var now = DateTimeOffset.UtcNow;
@@ -201,13 +203,14 @@ public sealed class SyncCoordinator(ApiClient api, CatalogCache catalog, Termina
     private static SyncShiftDto ToDto(Shift s) => new(
         s.Id, s.UserId, s.UserName, s.TerminalCode, s.OpenedAt, s.OpeningCash, s.ClosedAt, s.ExpectedCash, s.CountedCash, s.Difference);
 
-    private static SyncInvoiceDto ToDto(Invoice i) => new(
+    private static SyncInvoiceDto ToDto(Invoice i, CashierPos.Domain.EInvoicing.EInvoiceDocument? e) => new(
         i.Id, i.Number, i.TerminalCode, i.ShiftId, i.CashierId, i.CashierName, i.IssuedAt, i.OrderType, i.TableNumber, i.OrderNumber,
         i.CustomerName, i.CustomerPhone, i.Subtotal, i.DiscountTotal, i.TaxTotal, i.Total, i.Paid, i.Change, i.ManualDiscountPercent,
         i.ApprovedBy, i.AppliedPromotions,
         i.Lines.Select(l => new SyncInvoiceLineDto(l.Id, l.ProductId, l.ProductName, l.Barcode, l.Quantity, l.UnitPrice, l.Discount,
             l.TaxRate, l.TaxAmount, l.LineTotal, l.Note, l.SerialNumber)).ToList(),
-        i.Payments.Select(p => new SyncPaymentDto(p.Id, p.Method, p.Amount, p.Reference)).ToList());
+        i.Payments.Select(p => new SyncPaymentDto(p.Id, p.Method, p.Amount, p.Reference)).ToList(),
+        e is null ? null : new SyncEInvoiceDto(e.Uuid, e.Counter, e.PreviousHash, e.Hash, e.Qr, e.Xml, e.Signed, e.Kind, e.CreatedAt));
 
     public void Dispose()
     {

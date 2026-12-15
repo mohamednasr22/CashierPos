@@ -98,6 +98,7 @@ public sealed class LocalDbContext(DbContextOptions<LocalDbContext> options) : D
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<RestaurantOrder> RestaurantOrders => Set<RestaurantOrder>();
     public DbSet<RestaurantOrderLine> RestaurantOrderLines => Set<RestaurantOrderLine>();
+    public DbSet<CashierPos.Domain.EInvoicing.EInvoiceDocument> EInvoiceDocuments => Set<CashierPos.Domain.EInvoicing.EInvoiceDocument>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder builder)
     {
@@ -113,6 +114,12 @@ public sealed class LocalDbContext(DbContextOptions<LocalDbContext> options) : D
         b.Entity<OutboxItem>(e => { e.HasKey(x => x.Id); e.HasIndex(x => new { x.SentAt, x.Failed }); e.HasIndex(x => x.EntityId); });
         b.Entity<LocalCounter>().HasKey(x => x.Name);
 
+        b.Entity<StoreSettings>(e => e.OwnsOne(x => x.EInvoicing, o => o.ToJson()));
+        b.Entity<CashierPos.Domain.EInvoicing.EInvoiceDocument>(e =>
+        {
+            e.HasKey(x => x.InvoiceId);
+            e.HasIndex(x => new { x.TerminalCode, x.Counter }).IsUnique();
+        });
         b.Entity<Category>(e => e.OwnsMany(x => x.Translations, t => t.ToJson()));
         b.Entity<Product>(e =>
         {

@@ -23,7 +23,10 @@ public sealed class AppServices : IDisposable
     public static async Task<AppServices> CreateAsync(IDialogService dialogs, Func<TerminalConfig, IPrintService> printer)
     {
         await using (var db = LocalDbContext.Create())
+        {
             await db.Database.EnsureCreatedAsync();
+            await LocalSchemaUpgrade.ApplyAsync(db);
+        }
 
         var config = await TerminalConfig.LoadAsync();
         Loc.Instance.Culture = config.Culture;

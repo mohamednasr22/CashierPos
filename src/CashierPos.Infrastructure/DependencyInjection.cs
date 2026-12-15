@@ -32,7 +32,10 @@ public static class DependencyInjection
         if (db.Database.GetMigrations().Any())
             await db.Database.MigrateAsync();
         else
+        {
             await db.Database.EnsureCreatedAsync();
+            await SchemaUpgrade.ApplyAsync(db);
+        }
 
         await DbSeeder.SeedAsync(db, scope.ServiceProvider.GetRequiredService<IPasswordHashing>(), sampleData);
     }

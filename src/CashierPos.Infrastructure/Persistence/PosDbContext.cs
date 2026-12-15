@@ -32,6 +32,7 @@ public sealed class PosDbContext(DbContextOptions<PosDbContext> options) : DbCon
     public DbSet<Role> Roles => Set<Role>();
     public DbSet<AppUser> Users => Set<AppUser>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    public DbSet<CashierPos.Domain.EInvoicing.EInvoiceDocument> EInvoiceDocuments => Set<CashierPos.Domain.EInvoicing.EInvoiceDocument>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder builder)
     {
@@ -48,6 +49,18 @@ public sealed class PosDbContext(DbContextOptions<PosDbContext> options) : DbCon
             e.Property(x => x.DefaultCulture).HasMaxLength(10);
             e.Property(x => x.ScaleWeightPrefix).HasMaxLength(2);
             e.Property(x => x.ScalePricePrefix).HasMaxLength(2);
+            e.OwnsOne(x => x.EInvoicing, o => o.ToJson());
+        });
+
+        b.Entity<CashierPos.Domain.EInvoicing.EInvoiceDocument>(e =>
+        {
+            e.HasKey(x => x.InvoiceId);
+            e.Property(x => x.InvoiceNumber).HasMaxLength(64);
+            e.Property(x => x.TerminalCode).HasMaxLength(16);
+            e.Property(x => x.PreviousHash).HasMaxLength(128);
+            e.Property(x => x.Hash).HasMaxLength(128);
+            e.HasIndex(x => new { x.TerminalCode, x.Counter }).IsUnique();
+            e.HasIndex(x => x.Status);
         });
 
         b.Entity<Category>(e =>

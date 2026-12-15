@@ -22,6 +22,10 @@ public sealed class StoreSettings : Entity
     public string ScalePricePrefix { get; set; } = "22";
     public string? ReceiptHeader { get; set; }
     public string? ReceiptFooter { get; set; }
+    /// <summary>Government e-invoicing (Saudi ZATCA). Null = off.</summary>
+    public EInvoicing.EInvoicingSettings? EInvoicing { get; set; }
+
+    public bool ZatcaEnabled => EInvoicing?.IsSaudi == true;
 
     public bool HasFeature(string feature) => EnabledFeatures.Contains(feature);
 }

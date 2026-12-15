@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Saudi ZATCA (Fatoora) Phase 2: UBL 2.1 invoice XML, invoice hash chain, ECDSA (secp256k1) signing and the QR code.
+       Pure .NET; used by the desktop till (which issues invoices offline) and by the server. -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\CashierPos.Domain\CashierPos.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Security.Cryptography.Xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="CashierPos.Tests" />
+  </ItemGroup>
+
+</Project>
