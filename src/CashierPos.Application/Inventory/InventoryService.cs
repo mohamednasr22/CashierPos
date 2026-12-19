@@ -110,6 +110,10 @@ public sealed class InventoryService(IPosDbContext db, ICurrentUser user)
         await StockLedger.ApplyAsync(db, product.Id, warehouseId, request.Quantity, StockMovementType.Purchase,
             request.Reference, user.UserId, allowNegative: true, product.Name,
             batchNo: request.BatchNo, expiryDate: request.ExpiryDate, ct: ct);
+        var batchNote = string.IsNullOrWhiteSpace(request.BatchNo) ? "" : $" batch {request.BatchNo}";
+        var refNote = string.IsNullOrWhiteSpace(request.Reference) ? "" : $" ref {request.Reference}";
+        db.AddAudit(user, "inventory.receive", "Product", product.Id,
+            $"+{request.Quantity:0.###} @ {request.UnitCost:0.##}{batchNote}{refNote}");
         await db.SaveChangesAsync(ct);
     }
 

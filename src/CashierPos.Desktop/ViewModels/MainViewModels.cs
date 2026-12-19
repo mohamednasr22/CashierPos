@@ -201,14 +201,18 @@ public sealed class ShellViewModel : ObservableObject
         Invoices = new InvoicesViewModel(s);
         Shift = new ShiftViewModel(s);
         Products = new ProductsViewModel(s);
+        Inventory = new InventoryViewModel(s);
         Zatca = new ZatcaViewModel(s);
+        Audit = new AuditViewModel(s);
         currentPage = Sales;
 
         ShowSalesCommand = new RelayCommand(() => CurrentPage = Sales);
         ShowInvoicesCommand = new AsyncRelayCommand(async () => { CurrentPage = Invoices; await Invoices.LoadAsync(); });
         ShowShiftCommand = new AsyncRelayCommand(async () => { CurrentPage = Shift; await Shift.LoadAsync(); });
         ShowProductsCommand = new AsyncRelayCommand(async () => { CurrentPage = Products; await Products.LoadAsync(); });
+        ShowInventoryCommand = new AsyncRelayCommand(async () => { CurrentPage = Inventory; await Inventory.LoadAsync(); });
         ShowZatcaCommand = new AsyncRelayCommand(async () => { CurrentPage = Zatca; await Zatca.LoadAsync(); });
+        ShowAuditCommand = new AsyncRelayCommand(async () => { CurrentPage = Audit; await Audit.LoadAsync(); });
         SyncNowCommand = new AsyncRelayCommand(() => Task.Run(() => s.Sync.SyncNowAsync(pullCatalog: true)));
         LogoutCommand = new RelayCommand(Logout);
         LanguageCommand = new RelayCommand(() =>
@@ -230,9 +234,13 @@ public sealed class ShellViewModel : ObservableObject
     public ShiftViewModel Shift { get; }
     public ProductsViewModel Products { get; }
     public bool CanManageProducts => s.Session.Has(Domain.Identity.Permissions.CatalogManage);
+    public InventoryViewModel Inventory { get; }
+    public bool CanManageInventory => s.Session.Has(Domain.Identity.Permissions.InventoryManage);
     public ZatcaViewModel Zatca { get; }
     /// <summary>Saudi e-invoicing is switched on and the user may change settings.</summary>
     public bool CanManageZatca => s.Catalog.Settings.ZatcaEnabled && s.Session.Has(Domain.Identity.Permissions.SettingsManage);
+    public AuditViewModel Audit { get; }
+    public bool CanViewAudit => s.Session.Has(Domain.Identity.Permissions.ReportsView) && s.Session.Has(Domain.Identity.Permissions.UsersManage);
 
     public object CurrentPage { get => currentPage; private set => Set(ref currentPage, value); }
     public string StoreName => s.Catalog.Settings.StoreName;
@@ -244,7 +252,9 @@ public sealed class ShellViewModel : ObservableObject
     public AsyncRelayCommand ShowInvoicesCommand { get; }
     public AsyncRelayCommand ShowShiftCommand { get; }
     public AsyncRelayCommand ShowProductsCommand { get; }
+    public AsyncRelayCommand ShowInventoryCommand { get; }
     public AsyncRelayCommand ShowZatcaCommand { get; }
+    public AsyncRelayCommand ShowAuditCommand { get; }
     public AsyncRelayCommand SyncNowCommand { get; }
     public RelayCommand LogoutCommand { get; }
     public RelayCommand LanguageCommand { get; }

@@ -16,8 +16,14 @@
         <DataTemplate DataType="{x:Type vm:ProductsViewModel}">
             <views:ProductsView />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:InventoryViewModel}">
+            <views:InventoryView />
+        </DataTemplate>
         <DataTemplate DataType="{x:Type vm:ZatcaViewModel}">
             <views:ZatcaView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:AuditViewModel}">
+            <views:AuditView />
         </DataTemplate>
     </UserControl.Resources>
 
@@ -52,8 +58,12 @@
                     <Button Content="{Binding Text[Shell.Shift]}" Command="{Binding ShowShiftCommand}" MinHeight="36" />
                     <Button Content="{Binding Text[Shell.Products]}" Command="{Binding ShowProductsCommand}" MinHeight="36"
                             Visibility="{Binding CanManageProducts, Converter={StaticResource BoolToVisibility}}" />
+                    <Button Content="{Binding Text[Shell.Inventory]}" Command="{Binding ShowInventoryCommand}" MinHeight="36"
+                            Visibility="{Binding CanManageInventory, Converter={StaticResource BoolToVisibility}}" />
                     <Button Content="{Binding Text[Shell.Zatca]}" Command="{Binding ShowZatcaCommand}" MinHeight="36"
                             Visibility="{Binding CanManageZatca, Converter={StaticResource BoolToVisibility}}" />
+                    <Button Content="{Binding Text[Shell.Audit]}" Command="{Binding ShowAuditCommand}" MinHeight="36"
+                            Visibility="{Binding CanViewAudit, Converter={StaticResource BoolToVisibility}}" />
                 </StackPanel>
             </DockPanel>
         </Border>

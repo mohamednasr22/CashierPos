@@ -143,10 +143,23 @@ public static class CatalogEndpoints
             if (await db.Products.AnyAsync(p => p.Sku == r.Sku && p.Id != id, ct)) throw new DomainException(ErrorCodes.DuplicateSku, r.Sku);
 
             var oldPrice = product.Price;
+            var oldSku = product.Sku;
+            var oldCategoryId = product.CategoryId;
+            var oldTaxRate = product.TaxRate;
+            var oldActive = product.IsActive;
             Apply(product, r, product.TaxRate);
             EnsureZatcaRate(await db.GetSettingsAsync(ct), product);
             if (oldPrice != product.Price)
                 db.AddAudit(me, "catalog.price.change", nameof(Product), product.Id, $"{oldPrice} → {product.Price}");
+
+            var changes = new List<string>();
+            if (oldSku != product.Sku) changes.Add($"sku {oldSku}→{product.Sku}");
+            if (oldCategoryId != product.CategoryId) changes.Add($"cat {oldCategoryId}→{product.CategoryId}");
+            if (oldTaxRate != product.TaxRate) changes.Add($"vat {oldTaxRate}→{product.TaxRate}");
+            if (oldActive != product.IsActive) changes.Add($"active {oldActive}→{product.IsActive}");
+            if (changes.Count > 0)
+                db.AddAudit(me, "catalog.product.update", nameof(Product), product.Id, string.Join(", ", changes));
+
             await db.SaveChangesAsync(ct);
             return TypedResults.Ok(product.ToDto(me.Culture));
         }).RequirePermission(Permissions.CatalogManage);

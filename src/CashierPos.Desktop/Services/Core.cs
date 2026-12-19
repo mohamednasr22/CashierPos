@@ -37,7 +37,7 @@ public interface IPrintService
 /// <summary>Settings that belong to this till, kept in the local database.</summary>
 public sealed class TerminalConfig
 {
-    public string ServerUrl { get; set; } = "https://localhost:7150";
+    public string ServerUrl { get; set; } = "https://localhost:7050";
     public string TerminalCode { get; set; } = "";
     public string Culture { get; set; } = "ar";
     public string ReceiptPrinter { get; set; } = "";

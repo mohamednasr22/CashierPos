@@ -205,12 +205,18 @@ public sealed class PosDbContext(DbContextOptions<PosDbContext> options) : DbCon
         b.Entity<AuditLog>(e =>
         {
             e.HasIndex(x => x.CreatedAt);
+            e.HasIndex(x => x.Action);
+            e.HasIndex(x => x.UserId);
             e.Property(x => x.UserName).HasMaxLength(100);
             e.Property(x => x.TerminalCode).HasMaxLength(16);
             e.Property(x => x.Action).HasMaxLength(100);
             e.Property(x => x.EntityName).HasMaxLength(100);
             e.Property(x => x.EntityId).HasMaxLength(64);
             e.Property(x => x.Details).HasMaxLength(2000);
+            e.Property(x => x.IpAddress).HasMaxLength(64);
+            e.Property(x => x.UserAgent).HasMaxLength(200);
+            e.Property(x => x.PreviousHash).HasMaxLength(64);
+            e.Property(x => x.Hash).HasMaxLength(64);
         });
     }
 }

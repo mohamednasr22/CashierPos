@@ -38,14 +38,29 @@ public static class AdminEndpoints
         // ----- Auth -----
         var auth = api.MapGroup("/auth").WithTags("Auth");
 
-        auth.MapPost("/login", async (LoginRequest request, IPosDbContext db, IPasswordHashing hashing, JwtTokenService jwt, CancellationToken ct) =>
+        auth.MapPost("/login", async (LoginRequest request, HttpContext http, IPosDbContext db, IPasswordHashing hashing, JwtTokenService jwt, CancellationToken ct) =>
         {
+            var ip = http.Connection.RemoteIpAddress?.ToString();
+            var ua = http.Request.Headers.UserAgent.ToString();
+            if (ua.Length > 200) ua = ua[..200];
+            var terminal = new string((http.Request.Headers[CurrentUser.TerminalHeader].ToString() ?? "")
+                .Where(char.IsAsciiLetterOrDigit).Take(16).ToArray()).ToUpperInvariant();
+            if (terminal.Length == 0) terminal = "T01";
+
             var user = await db.Users.Include(u => u.Role)
                 .FirstOrDefaultAsync(u => u.UserName == request.UserName && u.IsActive, ct);
             if (user?.Role is null || !hashing.Verify(user.PasswordHash, request.Password))
+            {
+                db.AddAnonymousAudit(request.UserName ?? "", terminal, "auth.login.failed",
+                    nameof(AppUser), user?.Id, "invalid credentials", ip, ua);
+                await db.SaveChangesAsync(ct);
                 throw new DomainException(ErrorCodes.InvalidCredentials);
+            }
 
             var (token, expiresAt) = jwt.Create(user, user.Role);
+            db.AddAnonymousAudit(user.UserName, terminal, "auth.login", nameof(AppUser), user.Id,
+                user.Role.Name, ip, ua);
+            await db.SaveChangesAsync(ct);
             return TypedResults.Ok(new LoginResponse(token, expiresAt, user.Id, user.UserName, user.DisplayName,
                 user.Role.Name, user.Role.Permissions, user.PreferredCulture));
         }).AllowAnonymous();

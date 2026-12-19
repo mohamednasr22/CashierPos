@@ -79,6 +79,17 @@ public sealed class CurrentUser(IHttpContextAccessor accessor) : ICurrentUser
 
     public string Culture => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
 
+    public string? IpAddress => accessor.HttpContext?.Connection.RemoteIpAddress?.ToString();
+
+    public string? UserAgent
+    {
+        get
+        {
+            var ua = accessor.HttpContext?.Request.Headers.UserAgent.ToString();
+            return string.IsNullOrWhiteSpace(ua) ? null : (ua.Length > 200 ? ua[..200] : ua);
+        }
+    }
+
     public bool HasPermission(string permission) => Principal?.HasClaim(PosClaims.Permission, permission) ?? false;
 }
 

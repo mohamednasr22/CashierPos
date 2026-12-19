@@ -24,6 +24,7 @@ public sealed class ShiftService(IPosDbContext db, ICurrentUser user, TimeProvid
             OpeningCash = request.OpeningCash,
         };
         db.Shifts.Add(shift);
+        db.AddAudit(user, "shift.open", nameof(Shift), shift.Id, $"opening cash {request.OpeningCash}");
         await db.SaveChangesAsync(ct);
         return await BuildReportAsync(shift, ct);
     }

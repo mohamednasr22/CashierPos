@@ -1,0 +1,137 @@
+<UserControl x:Class="CashierPos.Desktop.Views.InventoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <!-- Not allowed / offline -->
+        <Border Style="{StaticResource CardBorder}" Width="560" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="20" Padding="24"
+                Visibility="{Binding CannotManage, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel>
+                <TextBlock Style="{StaticResource Heading}" Text="{Binding Text[Inventory.Title]}" />
+                <TextBlock Text="{Binding CannotManageText}" TextWrapping="Wrap" Foreground="{StaticResource Danger}" Margin="4" />
+            </StackPanel>
+        </Border>
+
+        <Grid Visibility="{Binding CanManage, Converter={StaticResource BoolToVisibility}}" Margin="4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="430" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Stock list -->
+            <Border Grid.Column="0" Style="{StaticResource CardBorder}">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top">
+                        <Button DockPanel.Dock="Right" Content="{Binding Text[Inventory.Refresh]}" Command="{Binding RefreshCommand}" />
+                        <TextBlock x:Name="TitleText" Style="{StaticResource Heading}" Text="{Binding Text[Inventory.Title]}" VerticalAlignment="Center" />
+                    </DockPanel>
+
+                    <DockPanel DockPanel.Dock="Top">
+                        <CheckBox DockPanel.Dock="Right" Content="{Binding Text[Inventory.LowOnly]}"
+                                  IsChecked="{Binding LowOnly}" VerticalAlignment="Center" Margin="8,4" FontSize="14" />
+                        <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Enter" Command="{Binding RefreshCommand}" />
+                            </TextBox.InputBindings>
+                        </TextBox>
+                    </DockPanel>
+
+                    <TextBlock DockPanel.Dock="Bottom" Text="{Binding Message}" Foreground="{StaticResource Brand}" Margin="4,6,4,0" TextWrapping="Wrap" />
+
+                    <DataGrid ItemsSource="{Binding Rows}" IsReadOnly="True" Margin="4,6,4,0" AutoGenerateColumns="False">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="{Binding DataContext.Text[Inventory.Product], Source={x:Reference TitleText}}" Binding="{Binding ProductName}" Width="2*" />
+                            <DataGridTextColumn Header="{Binding DataContext.Text[Products.Sku], Source={x:Reference TitleText}}" Binding="{Binding Sku}" Width="130" />
+                            <DataGridTextColumn Header="{Binding DataContext.Text[Inventory.Warehouse], Source={x:Reference TitleText}}" Binding="{Binding Warehouse}" Width="*" />
+                            <DataGridTextColumn Header="{Binding DataContext.Text[Inventory.OnHand], Source={x:Reference TitleText}}" Binding="{Binding Quantity}" Width="100" />
+                            <DataGridTextColumn Header="{Binding DataContext.Text[Inventory.Reorder], Source={x:Reference TitleText}}" Binding="{Binding ReorderLevel}" Width="80" />
+                        </DataGrid.Columns>
+                        <DataGrid.RowStyle>
+                            <Style TargetType="DataGridRow">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsLow}" Value="True">
+                                        <Setter Property="Background" Value="#FFE5E5" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGrid.RowStyle>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
+
+            <!-- Right panel: receive + adjust -->
+            <Border Grid.Column="1" Style="{StaticResource CardBorder}" Padding="14">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <!-- Receive goods -->
+                        <TextBlock Style="{StaticResource Heading}" Text="{Binding Text[Inventory.ReceiveTitle]}" />
+                        <TextBlock Text="{Binding Text[Inventory.ReceiveHint]}" Foreground="{StaticResource Muted}" FontSize="12" Margin="4,0,4,8" TextWrapping="Wrap" />
+
+                        <TextBlock Style="{StaticResource Label}" Text="{Binding Text[Inventory.Product]}" />
+                        <ComboBox ItemsSource="{Binding Products}" SelectedItem="{Binding ReceiveProduct}" DisplayMemberPath="Display"
+                                  IsEditable="True" IsTextSearchEnabled="True" TextSearch.TextPath="Display"
+                                  MinHeight="40" Margin="4" VerticalContentAlignment="Center" FontSize="15" />
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Style="{StaticResource Label}" Text="{Binding Text[Inventory.Qty]}" />
+                                <TextBox Text="{Binding ReceiveQty, UpdateSourceTrigger=PropertyChanged}" FontSize="20" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Style="{StaticResource Label}" Text="{Binding Text[Inventory.UnitCost]}" />
+                                <TextBox Text="{Binding ReceiveCost, UpdateSourceTrigger=PropertyChanged}" FontSize="20" />
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Style="{StaticResource Label}" Text="{Binding Text[Inventory.Warehouse]}" />
+                        <ComboBox ItemsSource="{Binding Warehouses}" SelectedItem="{Binding ReceiveWarehouse}" DisplayMemberPath="Name"
+                                  MinHeight="40" Margin="4" VerticalContentAlignment="Center" FontSize="15" />
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Style="{StaticResource Label}" Text="{Binding Text[Inventory.Batch]}" />
+                                <TextBox Text="{Binding ReceiveBatch, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Style="{StaticResource Label}" Text="{Binding Text[Inventory.Reference]}" />
+                                <TextBox Text="{Binding ReceiveReference, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Button Style="{StaticResource PrimaryButton}" Content="{Binding Text[Inventory.Receive]}"
+                                Command="{Binding ReceiveCommand}" MinHeight="50" Margin="4,12,4,16" />
+
+                        <!-- Adjust stock -->
+                        <TextBlock Style="{StaticResource Heading}" Text="{Binding Text[Inventory.AdjustTitle]}" />
+                        <TextBlock Text="{Binding Text[Inventory.AdjustHint]}" Foreground="{StaticResource Muted}" FontSize="12" Margin="4,0,4,8" TextWrapping="Wrap" />
+
+                        <TextBlock Style="{StaticResource Label}" Text="{Binding Text[Inventory.Product]}" />
+                        <ComboBox ItemsSource="{Binding Products}" SelectedItem="{Binding AdjustProduct}" DisplayMemberPath="Display"
+                                  IsEditable="True" IsTextSearchEnabled="True" TextSearch.TextPath="Display"
+                                  MinHeight="40" Margin="4" VerticalContentAlignment="Center" FontSize="15" />
+
+                        <TextBlock Style="{StaticResource Label}" Text="{Binding Text[Inventory.AdjustQty]}" />
+                        <TextBox Text="{Binding AdjustQty, UpdateSourceTrigger=PropertyChanged}" FontSize="20" />
+
+                        <TextBlock Style="{StaticResource Label}" Text="{Binding Text[Inventory.Reason]}" />
+                        <TextBox Text="{Binding AdjustReason, UpdateSourceTrigger=PropertyChanged}" />
+
+                        <TextBlock Style="{StaticResource Label}" Text="{Binding Text[Inventory.Warehouse]}" />
+                        <ComboBox ItemsSource="{Binding Warehouses}" SelectedItem="{Binding AdjustWarehouse}" DisplayMemberPath="Name"
+                                  MinHeight="40" Margin="4" VerticalContentAlignment="Center" FontSize="15" />
+
+                        <Button Content="{Binding Text[Inventory.Adjust]}" Command="{Binding AdjustCommand}"
+                                MinHeight="46" Margin="4,10,4,4" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -115,6 +115,14 @@ public sealed class ZatcaViewModel : ObservableObject
             }
             Progress = null;
             await LoadAsync();
+            try
+            {
+                await using var db = LocalDbContext.Create();
+                var reg = await ZatcaTerminal.RegistrationAsync(db);
+                if (reg is not null)
+                    await s.Api.NotifyZatcaRegisteredAsync(reg.CommonName, reg.Environment.ToString(), reg.ValidUntil);
+            }
+            catch { /* audit is best-effort; offline is fine */ }
             s.Dialogs.Info(Loc.T("Zatca.Done"));
         }
         catch (ZatcaComplianceException ex)

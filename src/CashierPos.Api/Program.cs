@@ -84,6 +84,7 @@ api.MapInventoryEndpoints();
 api.MapSalesEndpoints();
 api.MapRestaurantEndpoints();
 api.MapReportEndpoints();
+api.MapAuditEndpoints();
 api.MapSyncEndpoints();
 
 await app.Services.InitializeDatabaseAsync(sampleData: app.Environment.IsDevelopment());

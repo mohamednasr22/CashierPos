@@ -56,4 +56,10 @@ public sealed class AuditLog : Entity
     public string? EntityName { get; set; }
     public string? EntityId { get; set; }
     public string? Details { get; set; }
+    public string? IpAddress { get; set; }
+    public string? UserAgent { get; set; }
+    /// <summary>SHA-256 hash of the previous audit row, forming a tamper-evident chain.</summary>
+    public string PreviousHash { get; set; } = "";
+    /// <summary>SHA-256 hash of this row's fields + PreviousHash.</summary>
+    public string Hash { get; set; } = "";
 }

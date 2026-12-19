@@ -17,6 +17,8 @@ public sealed record SaveWarehouseRequest(string Name, bool IsDefault = false);
 
 public sealed record SaveTableRequest(string Number, string? Area, int Seats = 4);
 
+public sealed record ZatcaRegisteredRequest(string CommonName, string Environment, DateTimeOffset ValidUntil);
+
 public static class OperationsEndpoints
 {
     public static RouteGroupBuilder MapInventoryEndpoints(this RouteGroupBuilder api)
@@ -49,12 +51,13 @@ public static class OperationsEndpoints
             TypedResults.Ok(await db.Warehouses.AsNoTracking().OrderByDescending(w => w.IsDefault).ThenBy(w => w.Name).ToListAsync(ct)))
             .RequireAuthorization();
 
-        warehouses.MapPost("/", async (SaveWarehouseRequest r, IPosDbContext db, CancellationToken ct) =>
+        warehouses.MapPost("/", async (SaveWarehouseRequest r, IPosDbContext db, ICurrentUser me, CancellationToken ct) =>
         {
             if (r.IsDefault)
                 await db.Warehouses.Where(w => w.IsDefault).ExecuteUpdateAsync(s => s.SetProperty(w => w.IsDefault, false), ct);
             var warehouse = new Warehouse { Name = r.Name.Trim(), IsDefault = r.IsDefault };
             db.Warehouses.Add(warehouse);
+            db.AddAudit(me, "warehouse.create", nameof(Warehouse), warehouse.Id, $"{warehouse.Name}{(warehouse.IsDefault ? " (default)" : "")}");
             await db.SaveChangesAsync(ct);
             return TypedResults.Created($"/api/warehouses/{warehouse.Id}", warehouse);
         }).RequirePermission(Permissions.InventoryManage);
@@ -129,6 +132,27 @@ public static class OperationsEndpoints
         return api;
     }
 
+    public static RouteGroupBuilder MapAuditEndpoints(this RouteGroupBuilder api)
+    {
+        var audit = api.MapGroup("/audit").WithTags("Audit").RequireAuthorization();
+
+        audit.MapPost("/zatca-registered", async (ZatcaRegisteredRequest r, IPosDbContext db, ICurrentUser me, CancellationToken ct) =>
+        {
+            db.AddAudit(me, "zatca.register", "EInvoicing", r.CommonName,
+                $"env {r.Environment}, valid until {r.ValidUntil:yyyy-MM-dd}");
+            await db.SaveChangesAsync(ct);
+            return TypedResults.NoContent();
+        }).RequirePermission(Permissions.SettingsManage);
+
+        audit.MapGet("/verify", async (IPosDbContext db, CancellationToken ct) =>
+        {
+            var result = await AuditChain.VerifyAsync(db, ct);
+            return TypedResults.Ok(result);
+        }).RequirePermission(Permissions.UsersManage);
+
+        return api;
+    }
+
     public static RouteGroupBuilder MapReportEndpoints(this RouteGroupBuilder api)
     {
         var reports = api.MapGroup("/reports").WithTags("Reports").RequirePermission(Permissions.ReportsView);
@@ -143,15 +167,26 @@ public static class OperationsEndpoints
         reports.MapGet("/low-stock", async (InventoryService service, CancellationToken ct) =>
             TypedResults.Ok(await service.LevelsAsync(lowOnly: true, search: null, ct)));
 
-        reports.MapGet("/audit", async (DateOnly? from, int? take, IPosDbContext db, CancellationToken ct) =>
+        reports.MapGet("/audit", async (DateOnly? from, DateOnly? to, string? action, Guid? userId,
+            string? entity, string? search, int? skip, int? take, IPosDbContext db, CancellationToken ct) =>
         {
             var query = db.AuditLogs.AsNoTracking();
             if (from is { } f)
-            {
-                var start = new DateTimeOffset(f.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
-                query = query.Where(a => a.CreatedAt >= start);
-            }
-            return TypedResults.Ok(await query.OrderByDescending(a => a.CreatedAt).Take(Math.Clamp(take ?? 200, 1, 1000)).ToListAsync(ct));
+                query = query.Where(a => a.CreatedAt >= new DateTimeOffset(f.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero));
+            if (to is { } t)
+                query = query.Where(a => a.CreatedAt < new DateTimeOffset(t.AddDays(1).ToDateTime(TimeOnly.MinValue), TimeSpan.Zero));
+            if (!string.IsNullOrWhiteSpace(action)) query = query.Where(a => a.Action == action);
+            if (userId is { } uid) query = query.Where(a => a.UserId == uid);
+            if (!string.IsNullOrWhiteSpace(entity)) query = query.Where(a => a.EntityName == entity);
+            if (!string.IsNullOrWhiteSpace(search))
+                query = query.Where(a => a.UserName.Contains(search) || (a.Details ?? "").Contains(search));
+
+            var total = await query.CountAsync(ct);
+            var rows = await query.OrderByDescending(a => a.CreatedAt)
+                .Skip(Math.Max(0, skip ?? 0))
+                .Take(Math.Clamp(take ?? 200, 1, 1000))
+                .ToListAsync(ct);
+            return TypedResults.Ok(new { total, rows });
         }).RequirePermission(Permissions.UsersManage);
 
         return api;

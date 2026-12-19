@@ -33,5 +33,32 @@ internal static class SchemaUpgrade
             CREATE UNIQUE INDEX [IX_EInvoiceDocuments_TerminalCode_Counter] ON [EInvoiceDocuments] ([TerminalCode], [Counter]);
             CREATE INDEX [IX_EInvoiceDocuments_Status] ON [EInvoiceDocuments] ([Status]);
         END
+
+        IF COL_LENGTH(N'AuditLogs', N'IpAddress') IS NULL
+            ALTER TABLE [AuditLogs] ADD [IpAddress] nvarchar(64) NULL;
+        IF COL_LENGTH(N'AuditLogs', N'UserAgent') IS NULL
+            ALTER TABLE [AuditLogs] ADD [UserAgent] nvarchar(200) NULL;
+        IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_AuditLogs_Action' AND object_id = OBJECT_ID(N'[AuditLogs]'))
+            CREATE INDEX [IX_AuditLogs_Action] ON [AuditLogs] ([Action]);
+        IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_AuditLogs_UserId' AND object_id = OBJECT_ID(N'[AuditLogs]'))
+            CREATE INDEX [IX_AuditLogs_UserId] ON [AuditLogs] ([UserId]);
+
+        IF COL_LENGTH(N'AuditLogs', N'PreviousHash') IS NULL
+            ALTER TABLE [AuditLogs] ADD [PreviousHash] nvarchar(64) NOT NULL DEFAULT '';
+        IF COL_LENGTH(N'AuditLogs', N'Hash') IS NULL
+            ALTER TABLE [AuditLogs] ADD [Hash] nvarchar(64) NOT NULL DEFAULT '';
+
+        -- Prevent UPDATE and DELETE on audit log rows (append-only).
+        IF NOT EXISTS (SELECT 1 FROM sys.triggers WHERE name = N'TR_AuditLogs_NoModify')
+        BEGIN
+            EXEC(N'
+                CREATE TRIGGER [TR_AuditLogs_NoModify] ON [AuditLogs]
+                INSTEAD OF UPDATE, DELETE
+                AS
+                BEGIN
+                    RAISERROR(''Audit log rows cannot be modified or deleted.'', 16, 1);
+                    ROLLBACK TRANSACTION;
+                END');
+        END
         """);
 }

@@ -30,6 +30,16 @@ public sealed record SaveProductBody(
 
 public sealed record BarcodeResult(string Code);
 
+public sealed record WarehouseItem(Guid Id, string Name, bool IsDefault);
+
+public sealed record AuditLogDto(
+    Guid Id, Guid? UserId, string UserName, string TerminalCode, string Action,
+    string? EntityName, string? EntityId, string? Details, string? IpAddress, string? UserAgent,
+    DateTimeOffset CreatedAt);
+
+public sealed record AuditPageResult(int Total, List<AuditLogDto> Rows);
+public sealed record AuditChainResultDto(bool IsValid, int TotalRows, Guid? FirstBrokenId);
+
 /// <summary>The server answered with an error (wrong password, refused request…), as opposed to being unreachable.</summary>
 public sealed class ApiException(HttpStatusCode status, string? code, string message) : Exception(message)
 {
@@ -98,6 +108,77 @@ public sealed class ApiClient
 
     public Task<BarcodeResult> GenerateBarcodeAsync(Guid productId, CancellationToken ct = default) =>
         SendAsync<BarcodeResult>(HttpMethod.Post, $"api/products/{productId}/barcodes/generate", null, ct);
+
+    // ----- Inventory (online only, needs the inventory.manage permission) -----
+
+    public Task<List<StockLevelDto>> GetStockLevelsAsync(bool lowOnly = false, string? search = null, CancellationToken ct = default) =>
+        SendAsync<List<StockLevelDto>>(HttpMethod.Get,
+            $"api/inventory/levels?lowOnly={(lowOnly ? "true" : "false")}&search={Uri.EscapeDataString(search?.Trim() ?? "")}", null, ct);
+
+    public Task<List<WarehouseItem>> GetWarehousesAsync(CancellationToken ct = default) =>
+        SendAsync<List<WarehouseItem>>(HttpMethod.Get, "api/warehouses", null, ct);
+
+    public async Task ReceiveStockAsync(GoodsReceiptRequest body, CancellationToken ct = default)
+    {
+        await SendRawAsync(HttpMethod.Post, "api/inventory/receive", body, ct);
+    }
+
+    public async Task AdjustStockAsync(StockAdjustmentRequest body, CancellationToken ct = default)
+    {
+        await SendRawAsync(HttpMethod.Post, "api/inventory/adjust", body, ct);
+    }
+
+    // ----- Audit (online only, needs reports.view + users.manage) -----
+
+    public Task<AuditPageResult> GetAuditLogsAsync(
+        DateOnly? from = null, DateOnly? to = null, string? action = null, Guid? userId = null,
+        string? entity = null, string? search = null, int skip = 0, int take = 200, CancellationToken ct = default)
+    {
+        var parts = new List<string>();
+        if (from is { } f) parts.Add($"from={f:yyyy-MM-dd}");
+        if (to is { } t) parts.Add($"to={t:yyyy-MM-dd}");
+        if (!string.IsNullOrWhiteSpace(action)) parts.Add($"action={Uri.EscapeDataString(action)}");
+        if (userId is { } uid) parts.Add($"userId={uid}");
+        if (!string.IsNullOrWhiteSpace(entity)) parts.Add($"entity={Uri.EscapeDataString(entity)}");
+        if (!string.IsNullOrWhiteSpace(search)) parts.Add($"search={Uri.EscapeDataString(search)}");
+        if (skip > 0) parts.Add($"skip={skip}");
+        parts.Add($"take={take}");
+        return SendAsync<AuditPageResult>(HttpMethod.Get, $"api/reports/audit?{string.Join("&", parts)}", null, ct);
+    }
+
+    public Task<AuditChainResultDto> VerifyAuditChainAsync(CancellationToken ct = default)
+        => SendAsync<AuditChainResultDto>(HttpMethod.Get, "api/audit/verify", null, ct);
+
+    public async Task NotifyZatcaRegisteredAsync(string commonName, string environment, DateTimeOffset validUntil, CancellationToken ct = default)
+    {
+        await SendRawAsync(HttpMethod.Post, "api/audit/zatca-registered",
+            new { CommonName = commonName, Environment = environment, ValidUntil = validUntil }, ct);
+    }
+
+    private async Task SendRawAsync(HttpMethod method, string path, object? body, CancellationToken ct)
+    {
+        if (!IsConfigured) throw new HttpRequestException("The server address is not set.");
+
+        using var request = new HttpRequestMessage(method, path);
+        request.Headers.Add("X-Terminal", terminalCode);
+        request.Headers.AcceptLanguage.Add(new StringWithQualityHeaderValue(Localization.Loc.Instance.Culture));
+        if (Token is not null) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", Token);
+        if (body is not null) request.Content = JsonContent.Create(body, options: Json);
+
+        using var response = await http.SendAsync(request, ct);
+        if (response.IsSuccessStatusCode) return;
+
+        string? code = null;
+        var message = response.ReasonPhrase ?? response.StatusCode.ToString();
+        try
+        {
+            using var problem = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct));
+            if (problem.RootElement.TryGetProperty("code", out var c)) code = c.GetString();
+            if (problem.RootElement.TryGetProperty("title", out var t)) message = t.GetString() ?? message;
+        }
+        catch (JsonException) { }
+        throw new ApiException(response.StatusCode, code, message);
+    }
 
     private async Task<T> SendAsync<T>(HttpMethod method, string path, object? body, CancellationToken ct)
     {
